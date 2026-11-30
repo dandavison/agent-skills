@@ -16,9 +16,8 @@ codebase prior to the PR. Now:
 
 - If their intention is not appropriate, stop.
 
-Next, implement the change yourself in a worktree on the PR's merge
-base commit, following all the authorship rules that you normally
-would. Commit.
+Next, implement the change yourself in a worktree on the latest main,
+following all the authorship rules that you normally would. Commit.
 
 Now, finally, study their implementation. If this is not the first
 time you have seen their implementation, stop.
@@ -30,8 +29,10 @@ not; be objective.
 
 Is there anything they did that is better than what you did and thus worth retaining?
 
-Create a worktree containing their PR and apply commits on top of it
-making it precisely equivalent to your implementation. Now, if there
+Create a worktree containing their PR and bring it up to date with the
+latest main by merging main into it (not by rebasing, so that their
+branch can still be pushed to without force). Then apply commits on top
+of it making it precisely equivalent to your implementation. Now, if there
 is anything of their's worth retaining, apply one more commit making
 those changes. Set up the worktree so that `git push contributor`
 pushes to their PR branch: use `git config --worktree` (enabling
