@@ -99,42 +99,7 @@ steps. Every `+`/`-` line in the original diff must be assigned to exactly one s
   orientation ("where am I in this file?"). Default: 3.
 - `context_after`: Number of context lines to show after the last diff line. Default: 3.
 
-**Narrative design guidelines:**
-
-**Start with a gentle overview.** The walkthrough should feel welcoming to a reader who
-does not yet know why the change exists. Use the summary and early steps to establish:
-what problem this branch is solving, why the old behavior was insufficient, and the broad
-shape of the solution. Prefer explanatory framing like "This branch teaches history how
-to..." or "The core challenge is..." over abrupt formulations like "Adds X" unless the
-change is truly tiny.
-
-Steps are in narrative order — the array position determines the walkthrough number. The
-reader will read them sequentially, so the sequence should tell a story: start with the
-entry point or the most important concept, then follow the execution flow or the logical
-dependencies.
-
-**Group related changes into one step.** An addition and the removal it replaces belong
-together — the reader wants to see old and new side by side, not as separate steps. A
-function and the import it requires are one logical change. The goal is one step per
-*concept*, not one step per contiguous block of `+`/`-` lines.
-
-**Orient the reader in the call graph.** When explaining a function, connect it to what
-the reader has already seen or will see next. If the reader already saw the call site,
-remind them: "This is the validate() function called in step 2." If they haven't seen
-the caller yet, foreshadow it: "This helper will be called from the main handler in
-step 4." The reader should never wonder "when does this get called?"
-
-Choose context amounts semantically. A step introducing a new function in an unfamiliar
-file needs more context than a one-line change in a function the reader just saw.
-
-**Flag questionable code.** Your primary job is narrative explanation, not code review.
-But if you encounter something that looks wrong, risky, or suspicious — a potential bug,
-a race condition, a missing error check, a security concern — don't silently pass over
-it. Prefix that step's comment with ❗ and briefly say what concerns you.
-
-Every `+`/`-` line must appear in exactly one step. Less interesting changes (imports,
-formatting, boilerplate) still get steps — just brief comments, placed later in the
-sequence. The script will reject a manifest that doesn't cover all diff lines.
+**Narrative design guidelines:** See `delta --agent-instructions` (Section 5: Write a walkthrough of a branch).
 
 ### 4. Build the walkthrough
 
@@ -164,14 +129,4 @@ The script:
 
 ### 5. Present the result
 
-Tell the user the walkthrough diff location and introduce it with a gentle, reasonably
-comprehensive overview before summarizing the mechanics.
-
-Your presentation should usually include:
-- A short introductory paragraph that explains the user-visible goal of the branch and
-  the main challenge it had to solve.
-- A concise narrative-arc summary: how many steps there are, what the major sections
-  cover, and what the reader will learn by following them.
-
-Avoid dropping straight into file lists or step counts with no framing. The reader should
-understand the "why" before they start reading the diff.
+Tell the user the walkthrough diff location, following the presentation guidelines in `delta --agent-instructions` (Section 5).

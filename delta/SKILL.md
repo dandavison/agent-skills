@@ -251,3 +251,84 @@ the person asks for your review to be posted on its own, do this, syncing only b
 3. Tell the person to submit the pending review on GitHub, with a body such as "Review by an
    agent".
 4. Once they have, move their comments back with `review move <comment-id> --draft`.
+
+## 5. Write a walkthrough of a branch
+
+A walkthrough turns a diff into a narrative-ordered sequence of steps, stored as a chapter on the
+local PR. When a fresh walkthrough exists for HEAD, `delta tui` opens the PR in Walkthrough view
+(`W` toggles back to the standard diff; past chapters stay folded above the latest chapter).
+
+`delta tui review walkthrough set` enforces an exact-once coverage invariant: every `+` and `-`
+line in the commit range must be claimed by exactly one span. If any line is missing or claimed
+twice, the command refuses and prints the exact `path: old/new lines` to fix.
+
+1. Read the diff and the changed files in full: `git diff <base>...<branch>` for a full PR
+   walkthrough, or the diff since the person's review checkpoint for a follow-up chapter.
+
+2. Pipe a JSON manifest to `walkthrough set`:
+
+   ```sh
+   delta tui review walkthrough set --agent <your-name> <<'EOF'
+   {
+     "summary": "Teaches the parser to handle nested sections and validates their bounds.",
+     "steps": [
+       {
+         "title": "Parse nested sections",
+         "comment": "Adds parse_section(), which will be called from the main loop in step 2.",
+         "attention": "normal",
+         "spans": [
+           { "path": "src/parser.rs", "new_lines": [10, 35], "context_before": 3, "context_after": 3 }
+         ]
+       },
+       {
+         "title": "Wire parser into handler",
+         "comment": "Replaces the flat loop with parse_section() from step 1.",
+         "attention": "high",
+         "spans": [
+           { "path": "src/main.rs", "old_lines": [20, 25], "new_lines": [20, 22] }
+         ]
+       },
+       {
+         "title": "Update test fixtures",
+         "comment": "Mechanical updates to snapshot fixtures.",
+         "attention": "low",
+         "spans": [
+           { "path": "tests/fixtures.txt" }
+         ]
+       }
+     ]
+   }
+   EOF
+   ```
+
+   For a follow-up round after the person has marked a checkpoint (`O m` or
+   `delta tui review checkpoint`), cover only the new commits since that checkpoint:
+
+   ```sh
+   delta tui review walkthrough set --since-reviewed --agent <your-name> <<'EOF'
+   ...
+   EOF
+   ```
+
+   Other commands:
+
+   ```sh
+   delta tui review walkthrough show
+   delta tui review walkthrough show --format json
+   delta tui review walkthrough clear
+   delta tui review checkpoint
+   delta tui review checkpoint --clear
+   ```
+
+3. Manifest rules:
+   - Each span selects `-` lines with `old_lines: [start, end]` (1-indexed inclusive in the old
+     commit) and `+` lines with `new_lines: [start, end]` (in the new commit). Give both on a
+     replacement so removed and added lines stay together. Omit both to claim every changed line
+     in `path`.
+   - One step can contain multiple spans (including across files) when they form one concept.
+   - `attention` is `"high"` (flagged with ❗ for risky or subtle changes), `"normal"` (default),
+     or `"low"` (starts folded, for mechanical/boilerplate changes).
+   - Start with a clear `summary` explaining *why* the change exists and the shape of the solution.
+     Order steps by narrative flow, orient the reader in the call graph ("called from step 2"),
+     choose `context_before`/`context_after` to fit what the reader needs, and flag anything risky
+     or suspicious with `"attention": "high"`.
