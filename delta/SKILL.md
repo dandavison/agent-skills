@@ -9,7 +9,7 @@ These instructions are the output of `delta --agent-instructions`: run it again 
 
 `delta tui` is a git interface in the terminal. It can show a branch as a local PR: the
 branch's diff against its base branch, with review threads under the lines they are on. The person
-opens the current branch's PR with `O O`.
+opens the current branch's PR with `R R`.
 
 ## Concepts
 
@@ -106,7 +106,7 @@ delta tui threads show --head <branch> --base <branch>
    overall comment.]
 
 5. Run `delta tui threads show` to check what you wrote, then tell the person the review is
-   ready, and that `O O` in `delta tui` shows it.
+   ready, and that `R R` in `delta tui` shows it.
 
 ## 2. Read and answer a review
 
@@ -304,11 +304,10 @@ twice, the command refuses and prints the exact `path: old/new lines` to fix.
    EOF
    ```
 
-   For a follow-up round after the person has marked a checkpoint (`O m` or
-   `delta tui review checkpoint`), cover only the new commits since that checkpoint:
+   For a follow-up round covering only commits since `<rev>`, pass `--from <rev>`:
 
    ```sh
-   delta tui review walkthrough set --since-reviewed --agent <your-name> <<'EOF'
+   delta tui review walkthrough set --from <rev> --agent <your-name> <<'EOF'
    ...
    EOF
    ```
@@ -318,9 +317,8 @@ twice, the command refuses and prints the exact `path: old/new lines` to fix.
    ```sh
    delta tui review walkthrough show
    delta tui review walkthrough show --format json
+   delta tui review walkthrough progress --agent <your-name> "Reading changed files..."
    delta tui review walkthrough clear
-   delta tui review checkpoint
-   delta tui review checkpoint --clear
    ```
 
 3. Manifest rules:
@@ -363,6 +361,6 @@ twice, the command refuses and prints the exact `path: old/new lines` to fix.
      (imports, formatting, boilerplate, test fixtures) still need steps to satisfy the coverage
      invariant — give them brief comments, place them later, and mark them `"attention": "low"`.
    - **Present the result clearly.** When telling the person the walkthrough is ready (and that
-     `O O` opens it), lead with a short paragraph on the user-visible goal and main challenge,
+     `R R` opens it), lead with a short paragraph on the user-visible goal and main challenge,
      followed by a concise narrative-arc summary (how many steps, what the major sections cover)
      rather than dropping straight into file lists.
