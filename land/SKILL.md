@@ -35,10 +35,9 @@ When the user asks to do task X "as `<name>`" (e.g. `use /land to do X as foo` o
    - If `<name>` already starts with `${B}__`, set `branch="$name"`; otherwise set `branch="${B}__${name}"`.
    - Set `parent="${branch%__*}"`.
    - Verify `parent` exists (`git show-ref --verify --quiet "refs/heads/$parent"`). If not, stop and report an error.
-2. **Create the branch and worktree** (branching from `$parent`, not `main`):
+2. **Create the branch and worktree** using wormhole (never `git branch` / `git worktree add`):
    ```bash
-   git branch "$branch" "$parent"
-   wt=$(wormhole project create ":$branch")
+   wt=$(wormhole project create --base "$parent" ":$branch")
    ```
 3. **Do all work inside `$wt`:** Make all edits, run tests, and commit inside `$wt`. Do not modify files in the current worktree (`B`).
 4. **Finish:** Ensure `git -C "$wt" status --porcelain` is empty (all work committed), then mark the worktree ready to land:
