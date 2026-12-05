@@ -40,10 +40,13 @@ When the user asks to do task X "as `<name>`" (e.g. `use /land to do X as foo` o
    wt=$(wormhole project create --base "$parent" ":$branch")
    ```
 3. **Do all work inside `$wt`:** Make all edits, run tests, and commit inside `$wt`. Do not modify files in the current worktree (`B`).
-4. **Finish:** Ensure `git -C "$wt" status --porcelain` is empty (all work committed), then mark the worktree ready to land:
-   ```bash
-   (cd "$wt" && wormhole project done)
-   ```
+4. **Finish and attempt to land:**
+   - Ensure `git -C "$wt" status --porcelain` is empty (all work committed), then mark the worktree done:
+     ```bash
+     (cd "$wt" && wormhole project done)
+     ```
+   - Attempt to land `$branch` into `$B` using the landing procedure below, unless `$branch`'s longest existing prefix is not `$B` (waiting on an unlanded parent) or you are running inside `$wt`'s own tmux window.
+   - If `$B`'s worktree is dirty, `cherry-pick` conflicts, or `merge --ff-only` fails, abort any in-progress cherry-pick, restore `$branch` in `$wt`, leave the worktree marked `done`, and report why it could not land.
 
 ## Landing completed work for target branch `B`
 
