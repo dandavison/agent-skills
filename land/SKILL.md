@@ -3,10 +3,10 @@ name: land
 description: |
   Coordinate concurrent feature/fix worktrees using a branch-name tree convention (`parent__child`) and land completed worktrees as single squashed commits onto their target branch.
   Use when:
+  - Asked to do a task as a named child worktree (e.g. "use /land to do X as foo" or "do Y as foo__bar")
   - Asked to land completed work or look for work that can be landed for a target branch/worktree
-  - Creating a child wormhole worktree intended to land into a parent branch
   - Finishing work in a `parent__child` worktree (commit all work and run `wormhole project done`)
-  Triggers: "land", "land completed work", "work that can be landed", "land worktrees"
+  Triggers: "land", "do X as", "land completed work", "work that can be landed", "land worktrees"
 ---
 
 # land
@@ -27,16 +27,23 @@ Do not use `/` (git forbids both `B` and `B/child` as refs) or `--` (wormhole en
 - A branch's **effective target** is the longest prefix (splitting on `__`) that exists as a local branch (`refs/heads/<prefix>`).
 - Example: while `B__a` exists, `B__a__b` targets `B__a`. Once `B__a` lands into `B` and is deleted, `B__a__b` automatically targets `B` without renaming the branch or worktree.
 
-## Creating and finishing a child worktree (worker workflow)
+## Doing work in a child worktree (worker workflow)
 
-1. **Create from parent `P`** (do not let `wormhole` branch from `main`):
+When the user asks to do task X "as `<name>`" (e.g. `use /land to do X as foo` or `use /land to do Y as foo__bar`):
+
+1. **Resolve branch and parent** from the current branch `B=$(git branch --show-current)`:
+   - If `<name>` already starts with `${B}__`, set `branch="$name"`; otherwise set `branch="${B}__${name}"`.
+   - Set `parent="${branch%__*}"`.
+   - Verify `parent` exists (`git show-ref --verify --quiet "refs/heads/$parent"`). If not, stop and report an error.
+2. **Create the branch and worktree** (branching from `$parent`, not `main`):
    ```bash
-   git branch "<P>__<name>" "<P>"
-   wormhole project create "<repo>:<P>__<name>"
+   git branch "$branch" "$parent"
+   wt=$(wormhole project create ":$branch")
    ```
-2. **Finish:** Commit all changes so the working tree is clean, then mark the task ready to land:
+3. **Do all work inside `$wt`:** Make all edits, run tests, and commit inside `$wt`. Do not modify files in the current worktree (`B`).
+4. **Finish:** Ensure `git -C "$wt" status --porcelain` is empty (all work committed), then mark the worktree ready to land:
    ```bash
-   wormhole project done
+   (cd "$wt" && wormhole project done)
    ```
 
 ## Landing completed work for target branch `B`
