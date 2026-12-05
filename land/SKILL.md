@@ -1,0 +1,136 @@
+---
+name: land
+description: |
+  Coordinate concurrent feature/fix worktrees using a branch-name tree convention (`parent__child`) and land completed worktrees as single squashed commits onto their target branch.
+  Use when:
+  - Asked to land completed work or look for work that can be landed for a target branch/worktree
+  - Creating a child wormhole worktree intended to land into a parent branch
+  - Finishing work in a `parent__child` worktree (commit all work and run `wormhole project done`)
+  Triggers: "land", "land completed work", "work that can be landed", "land worktrees"
+---
+
+# land
+
+Manage trees of concurrent wormhole worktrees and land each completed branch as a single squashed commit onto its parent branch.
+
+## Naming convention
+
+Encode the tree topology in branch names using `__` (double underscore) as the separator:
+
+- `B` → `B__feat-a`, `B__feat-b`
+- `B__feat-a` → `B__feat-a__feat-c`
+
+Do not use `/` (git forbids both `B` and `B/child` as refs) or `--` (wormhole encodes `/` as `--` in worktree directory names). Branch names that already contain `/` work fine with `__` (e.g. `dan/refactor__feat-a`).
+
+**Parent resolution:**
+- A branch's **immediate prefix** is everything before the last `__`.
+- A branch's **effective target** is the longest prefix (splitting on `__`) that exists as a local branch (`refs/heads/<prefix>`).
+- Example: while `B__a` exists, `B__a__b` targets `B__a`. Once `B__a` lands into `B` and is deleted, `B__a__b` automatically targets `B` without renaming the branch or worktree.
+
+## Creating and finishing a child worktree (worker workflow)
+
+1. **Create from parent `P`** (do not let `wormhole` branch from `main`):
+   ```bash
+   git branch "<P>__<name>" "<P>"
+   wormhole project create "<repo>:<P>__<name>"
+   ```
+2. **Finish:** Commit all changes so the working tree is clean, then mark the task ready to land:
+   ```bash
+   wormhole project done
+   ```
+
+## Landing completed work for target branch `B`
+
+Run from `B`'s worktree (or the main repo), never from inside a child worktree that is about to be removed.
+
+### 1. Discover ready branches
+
+Query wormhole for tasks marked `done`:
+```bash
+wormhole project list --tasks --status done -o json
+```
+
+Filter `current` for tasks in `<repo>` whose branch starts with `${B}__`. Also check `git branch --list "${B}__*"` so you know which non-done branches exist (for parent resolution and reporting).
+
+Sort ready branches by depth (fewest `__` segments first) so parents land before children.
+
+If there are `done` descendants whose immediate prefix still exists and is NOT `done` (e.g. `B__a__b` is `done` while `B__a` is still in progress), skip them and report them at the end.
+
+### 2. Land each ready branch `child` into `B`
+
+Process one branch at a time. Before landing `child`, re-check its longest existing prefix: it must now equal `B`.
+
+1. **Verify clean working trees:**
+   - Check `git -C "$child_wt" status --porcelain` is empty.
+   - Find `B`'s worktree via `git worktree list --porcelain`. If `B` is checked out in `$parent_wt`, check `git -C "$parent_wt" status --porcelain` is empty.
+   - If either working tree is dirty, stop and report an error. Never auto-stash or discard changes.
+
+2. **Determine fork point `base` and save `old_tip`:**
+   ```bash
+   old_tip=$(git -C "$child_wt" rev-parse "$child")
+   imm="${child%__*}"
+   if git -C "$child_wt" show-ref --verify --quiet "refs/landed/$imm"; then
+     base=$(git -C "$child_wt" merge-base "refs/landed/$imm" "$child")
+   else
+     base=$(git -C "$child_wt" merge-base "$B" "$child")
+   fi
+   ```
+   If `git -C "$child_wt" rev-list --count "$base..$child"` is `0`, there is nothing to land — report it and skip (or ask before removing).
+
+3. **Draft the squashed commit message:**
+   Inspect `git -C "$child_wt" log --format='%B---' "$base..$child"` and `git -C "$child_wt" diff --stat "$base..$child"`.
+   Write a concise commit message (plain English; first line states what problem it solves or what changed). If there is only one commit and its message is already clear, reuse it.
+
+4. **Build the squashed commit on top of `B`:**
+   - If `$base` equals `$(git rev-parse "$B")`:
+     ```bash
+     squashed=$(git -C "$child_wt" commit-tree "${child}^{tree}" -p "$B" -m "$msg")
+     ```
+   - Otherwise (`B` has moved or an intermediate parent landed):
+     ```bash
+     tmp_squash=$(git -C "$child_wt" commit-tree "${child}^{tree}" -p "$base" -m "tmp squash")
+     git -C "$child_wt" checkout --detach "$(git rev-parse "$B")"
+     git -C "$child_wt" cherry-pick --no-commit "$tmp_squash"
+     ```
+     - If `cherry-pick` has **conflicts**:
+       - If the conflict is straightforward, resolve it in `$child_wt`, run relevant tests in `$child_wt`, then stage and commit.
+       - If the conflict is non-trivial or risky, abort (`git -C "$child_wt" cherry-pick --abort && git -C "$child_wt" checkout "$child"`), skip this branch, and report the conflict to the user.
+     - Commit the result in `$child_wt`:
+       ```bash
+       git -C "$child_wt" commit -m "$msg"
+       squashed=$(git -C "$child_wt" rev-parse HEAD)
+       ```
+
+5. **Fast-forward `B`:**
+   - If `B` is checked out in `$parent_wt`:
+     ```bash
+     git -C "$parent_wt" merge --ff-only "$squashed"
+     ```
+   - If `B` is not checked out in any worktree:
+     ```bash
+     old_B=$(git rev-parse "$B")
+     git update-ref "refs/heads/$B" "$squashed" "$old_B"
+     ```
+
+6. **Maintain `refs/landed/*` for descendants:**
+   - If any local branches match `${child}__*`:
+     ```bash
+     git update-ref "refs/landed/$child" "$old_tip"
+     ```
+
+7. **Remove the landed worktree and branch:**
+   ```bash
+   wormhole project close --remove "<repo>:$child"
+   git branch -D "$child"
+   ```
+   Then prune `refs/landed/$imm` if it exists and no local branches match `${imm}__*`:
+   ```bash
+   git update-ref -d "refs/landed/$imm"
+   ```
+
+### 3. Report summary
+
+After processing all ready branches, report:
+- Each branch landed (with the new commit SHA and subject on `B`).
+- Any branches skipped (dirty working tree, conflicts, or waiting on an unlanded parent).
+- Any remaining non-`done` branches under `B__*`.
