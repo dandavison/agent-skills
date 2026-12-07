@@ -31,10 +31,18 @@ two things readers conflate: server-side state, and the user code that acts on i
 | Element | Meaning |
 |---|---|
 | A **Temporal** box | Exactly one namespace; label it `Temporal — <namespace>`. Two namespaces are two boxes, since that is a separate Frontend to talk to and in general a separate cell. |
-| A box **inside** a Temporal box | One execution — workflow, activity, Nexus operation, schedule. Server-side state, never code. |
+| An **outermost** box inside a Temporal box | Exactly one CHASM execution — workflow, standalone activity, standalone Nexus operation, schedule, stream. Server-side state, never code. |
+| A box nested **inside** an execution | One CHASM component of that execution — a workflow's NexusOperation, a Stream's Log or Notifier. |
 | A **dashed container** | One worker or client process, holding the user code that corresponds to those executions. Label it with something the reader could run. |
 | A **solid** arrow | A request (RPC), drawn sender → receiver. |
 | A **dashed** arrow | A task or callback delivery to a worker, or a response to a request the other side already made. |
+
+**Hard requirement: every outermost box inside a Temporal box is one CHASM execution.** Nothing
+else gets a box there: not Frontend, History or Matching, not a Nexus endpoint, and not a
+server-side Nexus service or its handler. A server-side Nexus service, such as a System Nexus
+service on `__temporal_system`, is code that acts on executions: put its name in the Temporal box's
+label, and in the labels of the arrows into the executions that its handler acts on. A Nexus
+service that a worker hosts is user code, so it is a box in the worker's dashed container.
 
 Everything a worker receives arrives on a long poll it already has open, so **every task arrow is
 dashed and points from Temporal to the worker**. Do not draw the poll itself: it is noise, and
@@ -66,8 +74,8 @@ Labels and content:
 - Label every arrow that crosses a process or namespace boundary with the actual API —
   `UpdateWorkflowExecution`, `Nexus StartOperation (HTTP)`, `RespondActivityTaskCompleted`. The API
   name is the most informative label available; never write "calls".
-- Draw executions, not services. Frontend/History/Matching deserve a box only when they are the
-  subject; in an application diagram they are where the reader stops seeing the application.
+- Draw executions, not services. Frontend, History and Matching never get a box inside a
+  Temporal box; a diagram whose subject is the server's internals doesn't use a Temporal box.
 - One diagram per question. A topology diagram and a one-request sequence diagram over the same
   system are two diagrams.
 - Always render to PNG and look at it. Check that each label is next to its own arrow, that no
