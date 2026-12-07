@@ -57,7 +57,10 @@ Layout. Fix every top-level box with `top`/`left`, use `direction: right`, and r
 - Each `Temporal — namespace X` box is in the top row, to the right of the app (first namespace
   at `left` about 650–700); further namespaces go further right.
 - Each namespace's worker (dashed, `X worker`) sits below its namespace (`top` about 650–800).
-- External stores (Redis, payload storage) are dashed cylinders at the bottom.
+- External stores are at the bottom. Draw Redis as the Redis logo, labelled exactly `Redis`, so
+  that `d2-tala-to-excalidraw` turns it into Roey's hand-drawn logo: `shape: image`,
+  `icon: https://icons.d2lang.com/dev/redis.svg`, `width: 120`, `height: 104`,
+  `label.near: outside-bottom-center`. Draw other stores (payload storage) as dashed cylinders.
 - External clients and people (e.g. restaurant/courier clients, Slack, a requester) are dashed
   boxes, or `person` and `cloud` shapes, at the bottom right or on the left edge.
 - Components nest inside their execution: a Stream inside its workflow, a Worker Callback inside
@@ -166,19 +169,22 @@ aw: A worker {
   act: Agent activity
 }
 
-redis: Redis stream agent-123 {
+redis: Redis {
   top: 1000
   left: 100
-  shape: cylinder
-  style.stroke-dash: 3
+  width: 120
+  height: 104
+  shape: image
+  icon: https://icons.d2lang.com/dev/redis.svg
+  label.near: outside-bottom-center
 }
 
-aw.act -> redis: 1. XADD
-ui.client -> redis: 2. XREAD BLOCK
+aw.act -> redis: 1. XADD agent-123
+ui.client -> redis: 2. XREAD BLOCK agent-123
 ui.client -> A.n: 3. Subscribe
 aw.act -> A.n: 4. Notify(position)
 A.n.wcb -> ui.worker: 5. Worker Callback(position) {style.stroke-dash: 3}
-ui.client -> redis: 6. XREAD from position
+ui.client -> redis: 6. XREAD agent-123 from position
 ```
 
 

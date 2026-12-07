@@ -62,8 +62,13 @@ d2-tala-to-excalidraw diagram.d2 -o - | excalidraw scenes create --name N --coll
 
 It renders the d2 file with `d2 --layout=tala` and reads the layout from the SVG. It redraws
 the shapes and arrows in Excalidraw's hand-drawn style, binds arrows to shapes, and moves arrow
-labels off their own arrow and off nearby shapes. A cylinder labelled "Redis" becomes Roey's
-hand-drawn Redis logo. It converts rectangles (including double borders), ovals, cylinders and
-text; any other d2 shape type is an error. d2 colors are not copied.
+labels off their own arrow and off nearby shapes. A cylinder or image (`shape: image`) labelled
+"Redis" becomes Roey's hand-drawn Redis logo. It converts rectangles (including double borders),
+ovals, cylinders, that image and text; any other d2 shape type, or any other image, is an error.
+d2 colors are not copied.
+
+The converter can move an arrow label onto another arrow's label where several arrows run close
+together. `excalidraw check` reports the overlap; move the text elements by hand in the
+`.excalidraw` JSON, then check and render again.
 
 Run `excalidraw check` and `excalidraw render` on the result before uploading it.
