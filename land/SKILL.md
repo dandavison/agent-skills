@@ -101,8 +101,8 @@ Process one branch at a time. Before landing `child`, re-check its longest exist
      git -C "$child_wt" checkout --detach "$(git rev-parse "$B")"
      git -C "$child_wt" cherry-pick --no-commit "$tmp_squash"
      ```
-     - If `cherry-pick` has **conflicts**:
-       - If the conflict is straightforward, resolve it in `$child_wt`, run relevant tests in `$child_wt`, then stage and commit.
+     - If `cherry-pick` fails with **conflicts** (list with `git -C "$child_wt" diff --name-only --diff-filter=U`):
+       - If straightforward, resolve in `$child_wt`, verify with `git -C "$child_wt" diff --check` and relevant tests, then stage and commit.
        - If the conflict is non-trivial or risky, abort (`git -C "$child_wt" cherry-pick --abort && git -C "$child_wt" checkout "$child"`), skip this branch, and report the conflict to the user.
      - Commit the result in `$child_wt`:
        ```bash
