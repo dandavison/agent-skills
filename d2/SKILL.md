@@ -9,34 +9,130 @@ description: |
 
 # D2
 
-Render with TALA, D2's layout engine for software architecture diagrams; use another
-engine only when asked:
+Render with `d2-render`, which runs `d2` with the house settings: TALA, D2's layout engine
+for software architecture diagrams, plus the fonts of the diagram's theme (see Themes). The
+same script renders d2 code blocks on GitHub, so its PNG is what readers will see:
 
 ```sh
-d2 --layout=tala in.d2 out.svg
+/Users/dan/src/devenv/tools/python/d2-render --png < in.d2 > out.png
 d2 validate in.d2
 d2 fmt in.d2
 ```
+
+Use another layout engine only when asked.
 
 Two things below are stale: `d2 --help` and the tour present `dagre` as the default,
 and `tour/tala.md` calls TALA proprietary, paid, and a separate install. As of v0.9.0
 TALA is bundled with `d2` and open source.
 
 
+## Themes
+
+Start every diagram with a theme's preamble, copied unchanged. It sets the d2 config and
+defines the classes that the Temporal conventions below use: `temporal`, `process` and
+`nexus`. d2 ignores a class that isn't defined, so a diagram without a preamble silently
+loses its dashed and double borders. The preamble names its theme in `data.theme`, and
+`d2-render` adds the settings that d2 source can't express, such as fonts.
+
+Use the sketch theme unless asked for another.
+
+### sketch
+
+Looks like an Excalidraw drawing: Excalidraw's hand-drawn font, black strokes, white boxes
+with rounded corners, and a light-blue namespace. It stays light in dark mode. The font
+covers Latin-1; other characters fall back to the browser's fonts. Keep d2's filled
+arrowheads: an open triangle is UML's inheritance arrow.
+
+```d2
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme-overrides: {
+      N1: "#1e1e1e"
+      N2: "#1e1e1e"
+      N3: "#1e1e1e"
+      N7: "#ffffff"
+      B1: "#1e1e1e"
+      B2: "#1e1e1e"
+      B3: "#1e1e1e"
+      B4: "#ffffff"
+      B5: "#ffffff"
+      B6: "#ffffff"
+    }
+    data: {
+      theme: sketch
+      tala-seeds: [
+        1
+      ]
+    }
+  }
+}
+
+direction: right
+
+***.style.bold: false
+***.style.border-radius: 10
+(*** -> ***)[*].style.italic: false
+
+classes: {
+  temporal: {
+    style.fill: "#e7f5ff"
+  }
+  process: {
+    style.stroke-dash: 3
+  }
+  nexus: {
+    style.double-border: true
+  }
+}
+```
+
+### plain
+
+d2's default look, which switches to a dark theme in dark mode.
+
+```d2
+vars: {
+  d2-config: {
+    layout-engine: tala
+    data: {
+      theme: plain
+      tala-seeds: [
+        1
+      ]
+    }
+  }
+}
+
+direction: right
+
+classes: {
+  temporal: {}
+  process: {
+    style.stroke-dash: 3
+  }
+  nexus: {
+    style.double-border: true
+  }
+}
+```
+
+
 ## Diagramming an application built on Temporal
 
 Use these conventions for any diagram of a system built on Temporal. They exist to keep apart the
-two things readers conflate: server-side state, and the user code that acts on it.
+two things readers conflate: server-side state, and the user code that acts on it. The classes
+named below are defined by every theme's preamble (see Themes).
 
 | Element | Meaning |
 |---|---|
-| A **Temporal** box | Exactly one namespace; label it `Temporal — <namespace>`. Two namespaces are two boxes, since that is a separate Frontend to talk to and in general a separate cell. |
+| A **Temporal** box, `class: temporal` | Exactly one namespace; label it `Temporal — <namespace>`. Two namespaces are two boxes, since that is a separate Frontend to talk to and in general a separate cell. |
 | An **outermost** box inside a Temporal box | Exactly one CHASM execution — workflow, standalone activity, standalone Nexus operation, schedule, stream. Server-side state, never code. |
 | A box nested **inside** an execution | One CHASM component of that execution — a workflow's NexusOperation, a Stream's Log or Notifier — or, double-bordered, the server-side Nexus service whose handler acts on that execution. |
-| A **double-bordered** box | A Nexus service, labelled `Nexus service: <name>`. |
-| A **dashed container** | One worker or client process, holding the user code that corresponds to those executions. Label it with something the reader could run. |
+| A **double-bordered** box, `class: nexus` | A Nexus service, labelled `Nexus service: <name>`. |
+| A **dashed container**, `class: process` | One worker or client process, holding the user code that corresponds to those executions. Label it with something the reader could run. |
 | A **solid** arrow | A request (RPC), drawn sender → receiver. |
-| A **dashed** arrow | A task or callback delivery to a worker, or a response to a request the other side already made. |
+| A **dashed** arrow, `style.stroke-dash: 3` | A task or callback delivery to a worker, or a response to a request the other side already made. |
 
 **Hard requirement: every outermost box inside a Temporal box is one CHASM execution.** Nothing
 else gets an outermost box there: not Frontend, History or Matching, not a Nexus endpoint, and not
@@ -50,19 +146,20 @@ Everything a worker receives arrives on a long poll it already has open, so **ev
 dashed and points from Temporal to the worker**. Do not draw the poll itself: it is noise, and
 drawing it makes the task look like an unsolicited push.
 
-Layout. Fix every top-level box with `top`/`left`, use `direction: right`, and render with
-`d2 --layout=tala` (other engines ignore `top`/`left`):
+Layout. Fix every top-level box with `top`/`left`. Only TALA honours them; the preamble selects
+TALA and sets `direction: right`.
 
-- The user app (client or backend, dashed) is at the top left: `top: 0; left: 0`.
+- The user app (client or backend, `class: process`) is at the top left: `top: 0; left: 0`.
 - Each `Temporal — namespace X` box is in the top row, to the right of the app (first namespace
   at `left` about 650–700); further namespaces go further right.
-- Each namespace's worker (dashed, `X worker`) sits below its namespace (`top` about 650–800).
+- Each namespace's worker (`class: process`, labelled `X worker`) sits below its namespace (`top`
+  about 650–800).
 - External stores are at the bottom. Draw Redis as the Redis logo, labelled exactly `Redis`, so
   that `d2-tala-to-excalidraw` turns it into Roey's hand-drawn logo: `shape: image`,
   `icon: https://icons.d2lang.com/dev/redis.svg`, `width: 120`, `height: 104`,
   `label.near: outside-bottom-center`. Draw other stores (payload storage) as dashed cylinders.
-- External clients and people (e.g. restaurant/courier clients, Slack, a requester) are dashed
-  boxes, or `person` and `cloud` shapes, at the bottom right or on the left edge.
+- External clients and people (e.g. restaurant/courier clients, Slack, a requester) are
+  `class: process` boxes, or `person` and `cloud` shapes, at the bottom right or on the left edge.
 - Components nest inside their execution: a Stream inside its workflow, a Worker Callback inside
   its Stream, a NexusOperation inside the workflow that scheduled it.
 - Keep the diagram wider than tall, so that it fills the width of the page. If TALA stacks a
@@ -87,21 +184,21 @@ Labels and content:
   Temporal box; a diagram whose subject is the server's internals doesn't use a Temporal box.
 - One diagram per question. A topology diagram and a one-request sequence diagram over the same
   system are two diagrams.
-- Always render to PNG and look at it. Check that each label is next to its own arrow, that no
-  label overlaps a line or box, and that no arrow crosses an unrelated box; adjust positions and
-  re-render until it is clean.
+- Always render a PNG with `d2-render --png` and look at it. Check that each label is next to its
+  own arrow, that no label overlaps a line or box, and that no arrow crosses an unrelated box;
+  adjust positions and re-render until it is clean.
+
+The examples below omit the theme preamble; a diagram starts with it.
 
 Example — an app follows a workflow's stream through a Worker Callback:
 
 ```d2
-direction: right
-
 user: Food-ordering app {
   top: 0
   left: 0
-  style.stroke-dash: 3
+  class: process
   backend: Backend {
-    style.stroke-dash: 3
+    class: process
     client: Temporal client
     worker: Worker\n(Nexus handler)
   }
@@ -111,6 +208,7 @@ user: Food-ordering app {
 A: Temporal — namespace A {
   top: 0
   left: 700
+  class: temporal
   wf: OrderWorkflow {
     s: Stream {
       wcb: Worker Callback
@@ -121,14 +219,14 @@ A: Temporal — namespace A {
 aw: A worker {
   top: 650
   left: 700
-  style.stroke-dash: 3
+  class: process
   code: OrderWorkflow code
 }
 
 rc: Restaurant / courier clients {
   top: 650
   left: 1350
-  style.stroke-dash: 3
+  class: process
 }
 
 user.backend.client -> A.wf: 1. StartWorkflowExecution\n(attach Worker Callback)
@@ -142,12 +240,10 @@ user.backend.worker -> user.phone: 4. push
 Example — a backend reads Redis, and a notifier execution wakes it when idle:
 
 ```d2
-direction: right
-
 ui: UI backend {
   top: 0
   left: 0
-  style.stroke-dash: 3
+  class: process
   worker: Worker\n(Nexus handler,\ntask queue ui-backend) {top: 0; left: 0}
   client: Temporal client {top: 250; left: 0; width: 250}
 }
@@ -155,6 +251,7 @@ ui: UI backend {
 A: Temporal — namespace A {
   top: 0
   left: 700
+  class: temporal
   label.near: top-center
   n: Notifier agent-123 {
     label.near: top-center
@@ -165,7 +262,7 @@ A: Temporal — namespace A {
 aw: A worker {
   top: 650
   left: 700
-  style.stroke-dash: 3
+  class: process
   act: Agent activity
 }
 
