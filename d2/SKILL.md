@@ -149,11 +149,8 @@ named below are defined by every theme's preamble (see Themes).
 
 **Hard requirement: every outermost box inside a Temporal box is one CHASM execution.** Nothing
 else gets an outermost box there: not Frontend, History or Matching, not a Nexus endpoint, and not
-a server-side Nexus service. The one exception is storage that Temporal keeps apart from an
-execution's row, such as a Stream's `chasm.Log`: draw it beside its execution as a row of empty,
-square-cornered cells ending in a dashed cell, with no outer box, titled `chasm.Log`, so that it
-reads as an append-only array (snippet below). Mark every Nexus service explicitly, as a double-bordered box labelled
-`Nexus service: <name>`. Draw a server-side Nexus service, such as a System Nexus service on
+a server-side Nexus service. The one exception is append-only storage (below). Mark every Nexus
+service explicitly, as a double-bordered box labelled `Nexus service: <name>`. Draw a server-side Nexus service, such as a System Nexus service on
 `__temporal_system`, nested inside the execution its handler acts on, and point the arrows of
 calls to it at that box. A Nexus service that a worker hosts is user code, so it is a
 double-bordered box in the worker's dashed container.
@@ -181,7 +178,12 @@ vars: {
 }
 ```
 
-A `chasm.Log` beside its Stream, inside the Temporal box:
+**Append-only storage.** Temporal keeps some storage apart from an execution's row: a
+`chasm.Log`, such as a Stream's records, and a workflow's history events. Draw it inside the
+Temporal box, beside its execution, as a row of empty, square-cornered cells ending in a dashed
+cell, with no outer box and no fill, titled `chasm.Log` or `History`, so that it reads as an
+append-only array. Point the arrows that append to it or read from it at the row. A `chasm.Log`
+beside its Stream:
 
 ```d2
 log: chasm.Log {
