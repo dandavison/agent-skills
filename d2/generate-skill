@@ -371,9 +371,9 @@ named below are defined by every theme's preamble (see Themes).
 **Hard requirement: every outermost box inside a Temporal box is one CHASM execution.** Nothing
 else gets an outermost box there: not Frontend, History or Matching, not a Nexus endpoint, and not
 a server-side Nexus service. The one exception is storage that Temporal keeps apart from an
-execution's row, such as a Stream's `chasm.Log`: draw it beside its execution, unfilled, as a row
-of record cells ending in a dashed empty cell, so that it reads as an append-only array (snippet
-below). Mark every Nexus service explicitly, as a double-bordered box labelled
+execution's row, such as a Stream's `chasm.Log`: draw it beside its execution as a row of empty,
+square-cornered cells ending in a dashed cell, with no outer box, titled `chasm.Log`, so that it
+reads as an append-only array (snippet below). Mark every Nexus service explicitly, as a double-bordered box labelled
 `Nexus service: <name>`. Draw a server-side Nexus service, such as a System Nexus service on
 `__temporal_system`, nested inside the execution its handler acts on, and point the arrows of
 calls to it at that box. A Nexus service that a worker hosts is user code, so it is a
@@ -405,15 +405,20 @@ vars: {
 A `chasm.Log` beside its Stream, inside the Temporal box:
 
 ```d2
-log: "chasm.Log\n(session-42's records)" {
-  label.near: bottom-center
+log: chasm.Log {
+  label.near: top-center
+  style.stroke: transparent
+  style.fill: transparent
   grid-columns: 5
   grid-gap: 0
-  r1: "1"
-  r2: "2"
-  r3: "3"
-  r4: "4"
+  c1: "" {width: 50; height: 60; style.border-radius: 0}
+  c2: "" {width: 50; height: 60; style.border-radius: 0}
+  c3: "" {width: 50; height: 60; style.border-radius: 0}
+  c4: "" {width: 50; height: 60; style.border-radius: 0}
   next: "" {
+    width: 50
+    height: 60
+    style.border-radius: 0
     style.stroke-dash: 3
   }
 }
