@@ -29,9 +29,9 @@ TALA is bundled with `d2` and open source.
 ## Themes
 
 Start every diagram with a theme's preamble, copied unchanged. It sets the d2 config and
-defines the classes that the Temporal conventions below use: `temporal`, `process` and
-`nexus`. d2 ignores a class that isn't defined, so a diagram without a preamble silently
-loses its dashed and double borders. The preamble names its theme in `data.theme`, and
+defines the classes that the Temporal conventions below use: `temporal`, `execution`,
+`process`, `nexus`, `lang` and `core`. d2 ignores a class that isn't defined, so a diagram
+without a preamble silently loses its fills and its dashed and double borders. The preamble names its theme in `data.theme`, and
 `d2-render` adds the settings that d2 source can't express, such as fonts.
 
 Use the sketch theme unless asked for another.
@@ -39,7 +39,8 @@ Use the sketch theme unless asked for another.
 ### sketch
 
 Looks like an Excalidraw drawing: Excalidraw's hand-drawn font, black strokes, white boxes
-with rounded corners, and a light-blue namespace. It stays light in dark mode. The font
+with rounded corners, and pale fills from Excalidraw's palette for CHASM executions, lang and
+Core. It stays light in dark mode. The font
 covers Latin-1; other characters fall back to the browser's fonts. Keep d2's filled
 arrowheads: an open triangle is UML's inheritance arrow.
 
@@ -75,7 +76,8 @@ direction: right
 (*** -> ***)[*].style.italic: false
 
 classes: {
-  temporal: {
+  temporal: {}
+  execution: {
     style.fill: "#e7f5ff"
   }
   process: {
@@ -84,12 +86,18 @@ classes: {
   nexus: {
     style.double-border: true
   }
+  lang: {
+    style.fill: "#fff3bf"
+  }
+  core: {
+    style.fill: "#d3f9d8"
+  }
 }
 ```
 
 ### plain
 
-d2's default look, which switches to a dark theme in dark mode.
+d2's default look, which switches to a dark theme in dark mode. Its classes have no fills.
 
 ```d2
 vars: {
@@ -108,12 +116,15 @@ direction: right
 
 classes: {
   temporal: {}
+  execution: {}
   process: {
     style.stroke-dash: 3
   }
   nexus: {
     style.double-border: true
   }
+  lang: {}
+  core: {}
 }
 ```
 
@@ -126,11 +137,13 @@ named below are defined by every theme's preamble (see Themes).
 
 | Element | Meaning |
 |---|---|
-| A **Temporal** box, `class: temporal` | Exactly one namespace; label it `Temporal — <namespace>`. Two namespaces are two boxes, since that is a separate Frontend to talk to and in general a separate cell. |
-| An **outermost** box inside a Temporal box | Exactly one CHASM execution — workflow, standalone activity, standalone Nexus operation, schedule, stream. Server-side state, never code. |
+| A **Temporal** box, `class: temporal` | Exactly one namespace; label it `Temporal — <namespace>`. Two namespaces are two boxes, since that is a separate Frontend to talk to and in general a separate cell. Unfilled. |
+| An **outermost** box inside a Temporal box, `class: execution` | Exactly one CHASM execution — workflow, standalone activity, standalone Nexus operation, schedule, stream. Server-side state, never code. Pale blue. |
 | A box nested **inside** an execution | One CHASM component of that execution — a workflow's NexusOperation, a Stream's Log or Notifier — or, double-bordered, the server-side Nexus service whose handler acts on that execution. |
 | A **double-bordered** box, `class: nexus` | A Nexus service, labelled `Nexus service: <name>`. |
-| A **dashed container**, `class: process` | One worker or client process, holding the user code that corresponds to those executions. Label it with something the reader could run. |
+| A **dashed container**, `class: process` | One worker or client process, holding the user code that corresponds to those executions. Label it with something the reader could run. Unfilled. |
+| A box in a process, `class: lang` | Code that runs in the language SDK, which Temporal's SDK engineers call lang: workflow and activity code, and the SDK's lang-side parts, such as a store selector or a stream store. Say "lang", not "language SDK". Pale yellow. |
+| A box in a process, `class: core` | Core, the Rust library that the Python, TypeScript, .NET and Ruby SDKs call into. Pale green. |
 | A **solid** arrow | A request (RPC), drawn sender → receiver. |
 | A **dashed** arrow, `style.stroke-dash: 3` | A task or callback delivery to a worker, or a response to a request the other side already made. |
 
@@ -141,6 +154,29 @@ a server-side Nexus service. Mark every Nexus service explicitly, as a double-bo
 `__temporal_system`, nested inside the execution its handler acts on, and point the arrows of
 calls to it at that box. A Nexus service that a worker hosts is user code, so it is a
 double-bordered box in the worker's dashed container.
+
+**A fill colors only the box that has the class, never the boxes nested in it, which stay white.**
+So give a fill class to the outermost box it applies to, and to no box inside it: a CHASM
+execution is pale blue and its components are white; a lang container such as `Stores (lang)`
+is pale yellow and the stores inside it are white. The Temporal box and the process containers
+have no fill. Add a legend for the fills that the diagram uses, in a second `vars` block after the
+preamble:
+
+```d2
+vars: {
+  d2-legend: {
+    execution: CHASM execution {
+      class: execution
+    }
+    lang: lang {
+      class: lang
+    }
+    core: Core {
+      class: core
+    }
+  }
+}
+```
 
 Everything a worker receives arrives on a long poll it already has open, so **every task arrow is
 dashed and points from Temporal to the worker**. Do not draw the poll itself: it is noise, and
@@ -210,6 +246,7 @@ A: Temporal — namespace A {
   left: 700
   class: temporal
   wf: OrderWorkflow {
+    class: execution
     s: Stream {
       wcb: Worker Callback
     }
@@ -220,7 +257,9 @@ aw: A worker {
   top: 650
   left: 700
   class: process
-  code: OrderWorkflow code
+  code: OrderWorkflow code {
+    class: lang
+  }
 }
 
 rc: Restaurant / courier clients {
@@ -254,6 +293,7 @@ A: Temporal — namespace A {
   class: temporal
   label.near: top-center
   n: Notifier agent-123 {
+    class: execution
     label.near: top-center
     wcb: Worker Callback {top: 150; left: 0}
   }
@@ -263,7 +303,9 @@ aw: A worker {
   top: 650
   left: 700
   class: process
-  act: Agent activity
+  act: Agent activity {
+    class: lang
+  }
 }
 
 redis: Redis {
