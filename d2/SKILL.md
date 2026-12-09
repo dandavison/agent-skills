@@ -149,7 +149,10 @@ named below are defined by every theme's preamble (see Themes).
 
 **Hard requirement: every outermost box inside a Temporal box is one CHASM execution.** Nothing
 else gets an outermost box there: not Frontend, History or Matching, not a Nexus endpoint, and not
-a server-side Nexus service. Mark every Nexus service explicitly, as a double-bordered box labelled
+a server-side Nexus service. The one exception is storage that Temporal keeps apart from an
+execution's row, such as a Stream's `chasm.Log`: draw it beside its execution, unfilled, as a row
+of record cells ending in a dashed empty cell, so that it reads as an append-only array (snippet
+below). Mark every Nexus service explicitly, as a double-bordered box labelled
 `Nexus service: <name>`. Draw a server-side Nexus service, such as a System Nexus service on
 `__temporal_system`, nested inside the execution its handler acts on, and point the arrows of
 calls to it at that box. A Nexus service that a worker hosts is user code, so it is a
@@ -174,6 +177,23 @@ vars: {
     core: Core {
       class: core
     }
+  }
+}
+```
+
+A `chasm.Log` beside its Stream, inside the Temporal box:
+
+```d2
+log: "chasm.Log\n(session-42's records)" {
+  label.near: bottom-center
+  grid-columns: 5
+  grid-gap: 0
+  r1: "1"
+  r2: "2"
+  r3: "3"
+  r4: "4"
+  next: "" {
+    style.stroke-dash: 3
   }
 }
 ```
