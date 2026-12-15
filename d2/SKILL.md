@@ -42,7 +42,9 @@ Looks like an Excalidraw drawing: Excalidraw's hand-drawn font, black strokes, w
 with rounded corners, and pale fills from Excalidraw's palette for CHASM executions, lang and
 Core. It stays light in dark mode. The font
 covers Latin-1; other characters fall back to the browser's fonts. Keep d2's filled
-arrowheads: an open triangle is UML's inheritance arrow.
+arrowheads: an open triangle is UML's inheritance arrow. Arrow labels are 20px, larger
+than d2's default of 16px, so that they can be read when the screen is shared. If a larger
+label crowds an arrow, adjust positions rather than shrinking the label.
 
 ```d2
 vars: {
@@ -74,6 +76,7 @@ direction: right
 ***.style.bold: false
 ***.style.border-radius: 10
 (*** -> ***)[*].style.italic: false
+(*** -> ***)[*].style.font-size: 20
 
 classes: {
   temporal: {}
