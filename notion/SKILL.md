@@ -138,6 +138,8 @@ Arguments:
 Options:
   --yes            push without asking
   --dry-run        print the changes and stop
+  --pause          wait for Enter before exiting, for a window that closes on
+                   exit
   --profile <str>  Chrome profile logged into Notion, e.g. "Profile 1"
   -h, --help       Show this message and exit.
 ```
