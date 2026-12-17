@@ -112,10 +112,11 @@ Arguments:
   file <path>        the Markdown file to write
 
 Options:
-  --comments       import the page's comment threads into delta tui's threads
-                   on the file
-  --profile <str>  Chrome profile logged into Notion, e.g. "Profile 1"
-  -h, --help       Show this message and exit.
+  --comments / --no-comments  import the page's comment threads into delta
+                              tui's threads on the file  [default: comments]
+  --profile <str>             Chrome profile logged into Notion, e.g. "Profile
+                              1"
+  -h, --help                  Show this message and exit.
 ```
 
 ```
@@ -148,7 +149,7 @@ Options:
 Usage: notion review [OPTIONS] {url_or_file} [file]
 
   Open a pulled file in delta tui. Given a URL, first pull the page to the
-  file with its comment threads, as `notion pull --comments` does.
+  file with its comment threads, as `notion pull` does.
 
 Arguments:
   url_or_file <str>  the page's URL, or a file pulled before  [required]
