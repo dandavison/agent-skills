@@ -59,8 +59,9 @@ and asking before pushing.
   exactly once in the block. A block with comment threads can't be deleted.
 - Write diagrams as ```` ```d2 ```` blocks, following the d2 skill. Check each by
   rendering it with `d2-render --png < x.d2 > x.png` and looking at the image. Push
-  uploads the rendered image followed by a "d2 source" toggle holding the source,
-  and pull turns the two back into the d2 block.
+  uploads the rendered image followed by a "d2 source" toggle holding the source.
+  Pull treats any image followed by a toggle holding only a code block as a
+  diagram, and shows the two as one d2 block.
 
 ## Review
 
