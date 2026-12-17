@@ -1,6 +1,6 @@
 ---
 name: delta-notion
-description: Work on a Notion page as a local Markdown file, review it with delta, add d2 diagrams to it, and push edits back to Notion without disturbing anything else on the page. Use when the person pulls a Notion page into a repo to edit or review it, asks for diagrams in such a file, or asks to push it to Notion.
+description: Work on a Notion page as a local Markdown file, review it with delta, add d2 diagrams to it, and push edits back to Notion without disturbing anything else on the page. Use when the person asks how to work on a Notion page, pulls a Notion page into a repo to edit or review it, asks for diagrams in such a file, or asks to push it to Notion.
 ---
 
 # Notion pages as Markdown files
