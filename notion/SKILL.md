@@ -1,5 +1,5 @@
 ---
-name: delta-notion
+name: notion
 description: Work on a Notion page as a local Markdown file, review it with delta, add d2 diagrams to it, and push edits back to Notion without disturbing anything else on the page. Use when the person asks how to work on a Notion page, pulls a Notion page into a repo to edit or review it, asks for diagrams in such a file, or asks to push it to Notion.
 ---
 
@@ -126,7 +126,7 @@ Usage: notion push [OPTIONS] {file}
   - a block changed in Notion since the pull;
   - deleting a block that has comment threads;
   - an edit that drops the text a comment thread is anchored to;
-  - edits delta-notion can't make exactly (mentions, tables, images, ...).
+  - edits push can't make exactly (tables, images, ...).
 
   After pushing it checks that no other block changed and that every comment
   thread is still anchored, then rewrites the file as Notion now has it.
