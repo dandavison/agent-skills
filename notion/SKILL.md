@@ -24,19 +24,19 @@ Making changes:
 
 1. Edit the file, or ask an agent to.
 2. Review the changes with `git diff`.
-3. `notion push --dry-run <file>` prints the changes push would make, block by
-   block; `notion push <file>` prints them and asks before pushing.
-4. After pushing, the file is rewritten as Notion now has it. Commit it.
+3. `notion sync <file>` pushes the file's edits, printing the changes and asking
+   first; with no edits since the last pull, it pulls instead.
+   `notion push --dry-run <file>` prints the changes without asking.
+4. After a push or pull, the file is as Notion now has it. Commit it.
 
-Picking up changes made in Notion: commit your edits, `notion pull <file>`, and
-read `git diff`. Pull refuses while the file has edits git hasn't committed.
+Picking up changes made in Notion: commit your edits, run `notion sync <file>`
+(with no edits it pulls), and read `git diff`.
 
 If push refuses because a block changed in Notion since the pull: commit, pull,
 look at `git diff` to see the change in Notion, and redo your edit on top of it.
 
-In delta tui, if the person's config binds them: ctrl+f runs `notion pull` on the
-file, and ctrl+p opens a tmux popup running `notion push`, showing its changes
-and asking before pushing.
+In delta tui, if the person's config binds it: ctrl+p opens a tmux popup running
+`notion sync` on the file.
 
 ## Rules
 
@@ -85,6 +85,7 @@ Commands:
   show    Print a page as Markdown, followed by its comment threads.
   pull    Write a page to a Markdown file in a git repository, and its...
   push    Push the file's edits since the pull to the page, as changes to...
+  sync    Push the file if it has edits since the last pull, as `notion...
   review  Open a pulled file in delta tui.
 ```
 
