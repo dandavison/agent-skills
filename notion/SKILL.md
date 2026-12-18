@@ -69,6 +69,10 @@ under the cursor, or the block a comment is on, with `notion open <file>:<line>`
 `notion review <url> <file>` pulls a page with its comment threads and opens it in
 delta tui. Read and answer threads as the delta skill describes.
 
+`notion review` takes over the terminal it runs in, so to open a page for the
+person, run it in a tmux pane beside yours:
+`tmux split-window -h -t "$TMUX_PANE" -c "$PWD" "notion review <file>"`.
+
 ## Commands
 
 ```
