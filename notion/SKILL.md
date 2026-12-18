@@ -35,8 +35,9 @@ Picking up changes made in Notion: commit your edits, run `notion sync <file>`
 If push refuses because a block changed in Notion since the pull: commit, pull,
 look at `git diff` to see the change in Notion, and redo your edit on top of it.
 
-In delta tui, if the person's config binds it: ctrl+p opens a tmux popup running
-`notion sync` on the file.
+In delta tui, if the person's config binds them: ctrl+p opens a tmux popup running
+`notion sync` on the file, and ctrl+o opens the page in the browser at the block
+under the cursor, or the block a comment is on, with `notion open <file>:<line>`.
 
 ## Rules
 
@@ -86,6 +87,7 @@ Commands:
   pull    Write a page to a Markdown file in a git repository, and its...
   push    Push the file's edits since the pull to the page, as changes to...
   sync    Push the file if it has edits since the last pull, as `notion...
+  open    Open the page in the browser at the block a line of the file...
   review  Open a pulled file in delta tui.
 ```
 
@@ -145,6 +147,19 @@ Options:
                    exit
   --profile <str>  Chrome profile logged into Notion, e.g. "Profile 1"
   -h, --help       Show this message and exit.
+```
+
+```
+Usage: notion open [OPTIONS] {FILE:LINE}
+
+  Open the page in the browser at the block a line of the file came from. The
+  line can be one moved by edits since the last pull, but not one edited.
+
+Arguments:
+  FILE:LINE <str>  a file written by `notion pull`, and a line  [required]
+
+Options:
+  -h, --help  Show this message and exit.
 ```
 
 ```
