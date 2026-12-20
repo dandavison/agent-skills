@@ -57,6 +57,9 @@ Rules:
   you to.
 - Edit, delete and move only your own comments, unless the person asks you to, though nothing
   stops you changing theirs.
+- To show the person an image in a comment, put a markdown image of a local file alone on its
+  line: `![<alt>](<absolute path>)`. delta tui draws it in the comment. A code block in a language
+  that the person's delta can draw as an image, such as `d2`, is drawn as one when the person asks.
 
 The `delta tui threads` commands act on the current branch's local PR by default, or on workspace
 files with `--workspace` (or `--root <dir>` outside a git repository). For a PR, its base is the
@@ -134,20 +137,13 @@ delta tui threads show --head <branch> --base <branch>
    This prints each thread under a heading with its file and line, such as `## src/main.rs:42`,
    or `(old side)` for a removed line. Then come its id (`Thread id: ...`), the lines it is on with
    its line marked `>`, and its comments in order. Each comment starts with its author (or the
-   agent's name, for one an agent wrote), whether it is in the draft review or local-only, and
-   when it was written: `**dan** (draft, 2026-11-22 10:15)`.
+   agent's name, for one an agent wrote), whether it is in the draft review, local-only, or in a
+   review on GitHub (`pending` or `submitted`), when it was written, and its id:
+   `**dan** (draft, 2026-11-22 10:15, id 3f2a9c1e7b04)`.
 
    Threads follow their lines as the code changes. A thread whose line has gone says so in its
    heading, `## src/main.rs (outdated: was line 42)`, and its quoted lines are those it was
    started on.
-
-   The same, as JSON, with the ids of comments and reviews, each comment's `agent` (the name of
-   the agent that wrote it, or `null`) and `local_only`, and each review's author and state
-   (draft, pending, submitted or dismissed):
-
-   ```sh
-   delta tui threads show --format json
-   ```
 
 2. For each thread, find the person's comments that no later comment of yours answers. Answer each
    one, local-only. If a comment asks for a change, make it and commit it, then reply saying what
@@ -164,14 +160,14 @@ delta tui threads show --head <branch> --base <branch>
    `threads reply` prints the id of the comment it adds.
 
 3. To delete a comment of yours that is still local, in the draft review or local-only, find its
-   id in `delta tui threads show --format json`, and:
+   id in `delta tui threads show`, and:
 
    ```sh
    delta tui threads delete <comment-id>
    ```
 
    A thread's first comment can't be deleted while the thread has replies: delete the replies
-   first. Your comments are those whose `agent` is your name.
+   first. Your comments are those under your name.
 
    To edit a comment of yours that is still local, with its new text on stdin:
 
@@ -199,9 +195,10 @@ delta tui threads show --head <branch> --base <branch>
    delta tui review fetch
    ```
 
-   Then `delta tui threads show` prints them with the local ones. Fetch again to see changes
-   made on GitHub. Don't edit or delete comments in the copies of reviews on GitHub: those that
-   can be changed are the person's, and are changed on GitHub.
+   Then `delta tui threads show` prints them with the local ones, marked `pending` or
+   `submitted`. Fetch again to see changes made on GitHub. Don't edit or delete comments in the
+   copies of reviews on GitHub: those that can be changed are the person's, and are changed on
+   GitHub.
 
 ## 3. Listen for messages from the person
 
@@ -234,14 +231,20 @@ EOF
 Each progress replaces the last, and your reply replaces it, so the person sees one comment that
 grows into your answer. Give the same `--agent` to `threads progress` and `threads reply`.
 
-For a whole-PR message that does not target a single thread (such as `@/review`, `@/walkthrough`,
-or a general PR question), show your progress in the PR status bar at each step, and clear it with
-`--done` when finished (`review walkthrough set` clears it automatically):
+For a message about the whole PR or workspace rather than one thread (such as `@/review`,
+`@/walkthrough`, or a general question), show your progress in the bottom bar at each step with
+`threads progress` and no thread id, and clear it with `--done` when finished (`review walkthrough
+set` clears it automatically):
 
 ```sh
-delta tui review progress --agent <your-name> "Reading changed files..."
-delta tui review progress --done
+delta tui threads progress --agent <your-name> <<'EOF'
+Reading changed files...
+EOF
+delta tui threads progress --done
 ```
+
+To answer the message itself, rather than a comment, run `threads reply` with no thread id. The
+answer shows in the bottom bar, so keep it short.
 
 Then run `delta tui threads listen` again. A message sent while you work
 is kept, and the next listen prints it at once. Each message is printed only once, so run one
@@ -267,8 +270,8 @@ your answer.
 Sync posts the whole draft review, the person's comments with yours, into one pending review. When
 the person asks for your review to be posted on its own, do this, syncing only because they asked:
 
-1. Move each of the person's comments in the draft review to local-only, with `pr move
-   <comment-id> --local`. Their comments are those whose `agent` is `null`.
+1. Move each of the person's comments in the draft review to local-only, with `delta tui review
+   move <comment-id> --local`. Their comments are those under their name.
 2. Sync:
 
    ```sh
@@ -277,7 +280,7 @@ the person asks for your review to be posted on its own, do this, syncing only b
 
 3. Tell the person to submit the pending review on GitHub, with a body such as "Review by an
    agent".
-4. Once they have, move their comments back with `pr move <comment-id> --draft`.
+4. Once they have, move their comments back with `delta tui review move <comment-id> --draft`.
 
 ## 5. Write a walkthrough of a branch
 
@@ -354,7 +357,6 @@ exact same range in place (preserving its id and comments), or run `walkthrough 
 
    ```sh
    delta tui review walkthrough show
-   delta tui review walkthrough show --format json
    delta tui review walkthrough clear
    delta tui review walkthrough clear --id <chapter-id>
    ```

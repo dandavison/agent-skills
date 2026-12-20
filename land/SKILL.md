@@ -11,7 +11,7 @@ description: |
 
 # land
 
-Manage trees of concurrent wormhole worktrees and land each completed branch as a single squashed commit onto its parent branch.
+Manage trees of concurrent wormhole worktrees and land each completed branch as a single squashed commit onto its parent branch. Working in a child worktree does not by itself mean the work should be landed: land only when the user asks.
 
 ## Naming convention
 
@@ -45,6 +45,7 @@ When the user asks to do task X "as `<name>`" (e.g. `use /land to do X as foo` o
      ```bash
      (cd "$wt" && wormhole project done)
      ```
+   - Land only if the user asked for the work to be landed. If they did not, or said not to land it, stop here: leave `$branch` and `$wt` in place and report the branch and worktree path, so the user can decide whether to land it or open a PR from it.
    - Attempt to land `$branch` into `$B` using the landing procedure below, unless `$branch`'s longest existing prefix is not `$B` (waiting on an unlanded parent) or you are running inside `$wt`'s own tmux window.
    - If `$B`'s worktree is dirty, `cherry-pick` conflicts, or `merge --ff-only` fails, abort any in-progress cherry-pick, restore `$branch` in `$wt`, leave the worktree marked `done`, and report why it could not land.
 

@@ -38,5 +38,19 @@ those changes. Set up the worktree so that `git push contributor`
 pushes to their PR branch: use `git config --worktree` (enabling
 `extensions.worktreeConfig`) to set `remote.contributor.url` to their
 fork and `remote.contributor.push` to `HEAD:refs/heads/<their
-branch>`. Check with `git push --dry-run contributor`. Do not push;
-stop and give me a summary.
+branch>`. Check with `git push --dry-run contributor`. Do not push.
+
+Finish with an executive summary of a few short sentences: what the
+PR fixes or adds, how their change compares with yours, and what you
+kept of theirs. Mention a worktree path only in a command. End with
+one recommended action, the reason for it, and the commands to carry
+it out (each starting with `cd <worktree path>` where one is needed),
+chosen from:
+
+- merge their PR as it is;
+- push the PR worktree to their branch (`git push contributor`), then merge the PR;
+- land your own commit on main instead, and close the PR;
+- close the PR without landing anything.
+
+If the recommendation depends on something only I can judge, say what
+it is.

@@ -70,8 +70,9 @@ directory; a command run inside the repo can leave out `-C DIR`.
 - If a source fails (a command that isn't signed in, a missing file, an ambiguous match),
   stop and report the error. Don't fall back to another source, and don't edit fetched files
   to stand in for it.
-- Never commit without saying what changed. Show the diff (`git -C DIR diff --stat`, and the
-  `INDEX.md` changes), suggest a commit message, and commit only when the person says.
+- Commit each change as soon as it is done, without asking, with a message that says what
+  changed. Then tell the person what the commit changed (`git -C DIR show --stat`, and the
+  `INDEX.md` changes).
 - Change what goes in through `context.toml`, with a reason in each rule, never by editing or
   deleting fetched files: the next fetch would undo it.
 
@@ -90,7 +91,7 @@ directory; a command run inside the repo can leave out `-C DIR`.
    ctx -C DIR fetch meetings slack
    ```
 
-3. Review what changed, and tell the person:
+3. Review what changed:
 
    ```sh
    git -C DIR status
@@ -98,7 +99,7 @@ directory; a command run inside the repo can leave out `-C DIR`.
    git -C DIR diff -- meetings/INDEX.md
    ```
 
-4. When the person agrees, commit everything:
+4. Commit everything, and tell the person what changed:
 
    ```sh
    git -C DIR add -A && git -C DIR commit -m "Fetch 2 meetings and 3 Slack threads"
