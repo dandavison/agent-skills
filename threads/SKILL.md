@@ -93,6 +93,12 @@ quote of them (`> the words`): the comment is about those words. Answer these as
 changes they ask for in the file, never on the page: the person reviews them and
 pushes.
 
+A GitHub issue that ctx fetched into a context repo works the same way, without a
+pull: the comment starts a thread on the line of ctx's file for that post, in the
+context repo, so the agent working from that context answers it, listening there.
+ctx's files are snapshots that `ctx fetch` rewrites: answer and discuss, but don't
+edit them to change the issue; to edit an issue, pull it with `threads pull`.
+
 ## Commands
 
 ```
