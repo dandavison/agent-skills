@@ -103,7 +103,9 @@ On any other web page, nothing is pulled: the comment starts a thread in a file 
 the page, `pages/<host>/<path>.md`, in the repo of the conversation, the one the
 person was commenting in before. The file records the part of the page commented on,
 with what the page showed there; fetch the page from its `page-url` if you need
-more of it.
+more of it. A comment on an image is on a line `> Image: <alt text>`, and the image
+is saved in a directory beside the file, linked below that line: read the image
+file to see it.
 
 ## Commands
 
