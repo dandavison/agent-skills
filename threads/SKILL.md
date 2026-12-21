@@ -87,7 +87,8 @@ person, run it in a tmux pane beside yours:
 The person can also comment on a pulled page in Chrome, with the threads extension:
 they alt-click a part of the page, and the comment starts a delta workspace thread
 on the line of the pulled file that part came from, with a message asking an agent
-to respond. Answer these as the delta skill describes: listen with
+to respond. If they selected some words of it first, the comment starts with a
+quote of them (`> the words`): the comment is about those words. Answer these as the delta skill describes: listen with
 `delta tui threads listen --workspace` in the repository the file is in. Make the
 changes they ask for in the file, never on the page: the person reviews them and
 pushes.
