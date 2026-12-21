@@ -99,6 +99,12 @@ context repo, so the agent working from that context answers it, listening there
 ctx's files are snapshots that `ctx fetch` rewrites: answer and discuss, but don't
 edit them to change the issue; to edit an issue, pull it with `threads pull`.
 
+On any other web page, nothing is pulled: the comment starts a thread in a file for
+the page, `pages/<host>/<path>.md`, in the repo of the conversation, the one the
+person was commenting in before. The file records the part of the page commented on,
+with what the page showed there; fetch the page from its `page-url` if you need
+more of it.
+
 ## Commands
 
 ```
