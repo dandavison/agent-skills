@@ -50,6 +50,10 @@ pushes to their PR branch: use `git config --worktree` (enabling
 `extensions.worktreeConfig`) to set `remote.contributor.url` to their
 fork and `remote.contributor.push` to `HEAD:refs/heads/<their
 branch>`. Check with `git push --dry-run contributor`. Do not push.
+So that `gh pr` commands find the PR from that worktree, set
+`branch.<local branch>.remote` to `origin` and
+`branch.<local branch>.merge` to `refs/pull/<number>/head`, and check
+with `gh pr view`.
 
 Finish with an executive summary of a few short sentences: what the
 PR fixes or adds, how much it matters, how their change compares with
