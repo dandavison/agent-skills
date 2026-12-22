@@ -56,13 +56,24 @@ PR fixes or adds, how much it matters, how their change compares with
 yours, the size of each (files and lines changed, excluding tests),
 and what you kept of theirs. Mention a worktree path only in a command. End with
 one recommended action, the reason for it, and the commands to carry
-it out (each starting with `cd <worktree path>` where one is needed),
-chosen from:
+it out, chosen from:
 
-- merge their PR as it is;
-- push the PR worktree to their branch (`git push contributor`), then merge the PR;
+- run CI on their PR as it is;
+- push the PR worktree to their branch (`git push contributor`), then run CI on the PR;
 - land your own commit on main instead, and close the PR;
 - close the PR without landing anything.
+
+Commands that must run in a worktree start with `wormhole open
+<repo>:<branch>`, never `cd`. Don't give a merge command: I merge after
+CI passes. To run CI, approve the PR's CI run that is waiting for
+approval (`gh api -X POST repos/<owner>/<repo>/actions/runs/<id>/approve`,
+finding the newest run with `gh run list -b <their branch> -s
+action_required -L1`), then `gh pr checks <number> --watch`.
+
+Whenever you mention a PR, in this summary or when reporting on
+several reviews, write it as a link whose text is its number and
+title, e.g. [#123 Fix the thing](https://github.com/<owner>/<repo>/pull/123).
+Use this form every time, including in lists and tables.
 
 If the recommendation depends on something only I can judge, say what
 it is.
