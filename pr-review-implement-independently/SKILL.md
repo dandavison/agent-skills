@@ -16,6 +16,12 @@ codebase prior to the PR. Now:
 
 - If their intention is not appropriate, stop.
 
+- Decide whether the problem is worth solving. It may already be
+  solved by normal usage or an existing option, or be too rare to be
+  worth the code and complexity a fix would add. If it isn't worth
+  solving, don't implement anything: say why, and recommend closing
+  the PR.
+
 Next, implement the change yourself in a worktree on the latest main,
 following all the authorship rules that you normally would. Commit.
 
@@ -29,6 +35,11 @@ not; be objective.
 
 Is there anything they did that is better than what you did and thus worth retaining?
 
+Now judge again whether the problem is worth solving, given how large
+the smallest correct change turned out to be. A large change for a
+rare problem, or a change that relies on a guess or heuristic, is
+usually not worth landing; if so, recommend closing the PR.
+
 Create a worktree containing their PR and bring it up to date with the
 latest main by merging main into it (not by rebasing, so that their
 branch can still be pushed to without force). Then apply commits on top
@@ -41,8 +52,9 @@ fork and `remote.contributor.push` to `HEAD:refs/heads/<their
 branch>`. Check with `git push --dry-run contributor`. Do not push.
 
 Finish with an executive summary of a few short sentences: what the
-PR fixes or adds, how their change compares with yours, and what you
-kept of theirs. Mention a worktree path only in a command. End with
+PR fixes or adds, how much it matters, how their change compares with
+yours, the size of each (files and lines changed, excluding tests),
+and what you kept of theirs. Mention a worktree path only in a command. End with
 one recommended action, the reason for it, and the commands to carry
 it out (each starting with `cd <worktree path>` where one is needed),
 chosen from:
