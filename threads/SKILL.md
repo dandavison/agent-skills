@@ -1,6 +1,6 @@
 ---
 name: threads
-description: Work on a Notion page or GitHub issue as a local Markdown file, review it with delta, and push edits back without overwriting anyone else's changes; answer comments the person makes on such a page in Chrome. Use when the person asks how to work on a Notion page or GitHub issue, pulls one into a repo to read, edit or review it, asks for d2 diagrams in a Notion page's file, asks to push it, or asks you to answer comments they made on a pulled page in Chrome.
+description: Work on a Notion page or GitHub issue as a local Markdown file, review it with delta, and push edits back without overwriting anyone else's changes; attach and listen to any web page to answer comments the person makes in Chrome. Use when the person asks to listen to or discuss a URL, asks how to work on a Notion page or GitHub issue, pulls one into a repo to read, edit or review it, asks for d2 diagrams in a Notion page's file, asks to push it, or asks you to answer comments they made in Chrome.
 ---
 
 # Notion pages and GitHub issues as Markdown files
@@ -99,13 +99,21 @@ context repo, so the agent working from that context answers it, listening there
 ctx's files are snapshots that `ctx fetch` rewrites: answer and discuss, but don't
 edit them to change the issue; to edit an issue, pull it with `threads pull`.
 
-On any other web page, nothing is pulled: the comment starts a thread in a file for
-the page, `pages/<host>/<path>.md`, in the repo of the conversation, the one the
-person was commenting in before. The file records the part of the page commented on,
-with what the page showed there; fetch the page from its `page-url` if you need
-more of it. A comment on an image is on a line `> Image: <alt text>`, and the image
-is saved in a directory beside the file, linked below that line: read the image
-file to see it.
+On any other web page (including an unpulled GitHub issue or Notion page), nothing
+is pulled: the comment starts a thread in a file for the page,
+`pages/<host>/<path>.md`, in the repo of the conversation. The file records the part
+of the page commented on, with what the page showed there; fetch the page from its
+`page-url` if you need more of it. A comment on an image is on a line
+`> Image: <alt text>`, and the image is saved in a directory beside the file, linked
+below that line: read the image file to see it.
+
+When the person asks you to listen to or discuss a URL (for example,
+`listen to <url>`):
+
+1. Run `threads attach <url>` in the current git repository so the Chrome extension
+   routes comments on that page here.
+2. Start listening in the background with `delta tui threads listen --workspace`
+   (as the `delta` skill describes), and answer comments as they arrive.
 
 ## Commands
 
@@ -126,6 +134,7 @@ Commands:
   push             Push the file's edits since the pull to the page.
   sync             Push the file if it has edits since the last pull, as...
   open             Open the page in the browser at the block or comment a...
+  attach           Attach a web page to the current git repository's...
   review           Open a pulled file in delta tui.
   install-browser  Let the threads Chrome extension run this command, by...
 ```
@@ -224,4 +233,18 @@ Arguments:
 Options:
   --profile <str>  Chrome profile logged into Notion, e.g. "Profile 1"
   -h, --help       Show this message and exit.
+```
+
+```
+Usage: threads attach [OPTIONS] {url}
+
+  Attach a web page to the current git repository's conversation, so that
+  comments on the page in Chrome go to an agent listening here. Prints the
+  page's file.
+
+Arguments:
+  url <str>  the page's URL  [required]
+
+Options:
+  -h, --help  Show this message and exit.
 ```
