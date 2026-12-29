@@ -1,15 +1,137 @@
 ---
 name: delta
-description: Review code with a person using delta. Write a review of a branch that the person reads and answers in delta's TUI, and read and answer a review that the person has written or replied to. Use when asked to review a branch, or to address or answer review comments, in a repository where the person uses delta.
+description: Help a person use delta, the viewer of git's diffs, and delta tui, the interactive git client built on it. Tell them what delta and delta tui can do; set them up and configure them in git config (settings, keys, themes, features, shell commands and views); open searches and finders for them; and work with them in delta tui, writing and answering code reviews, answering their messages, and writing walkthroughs. Use when the person asks about delta or delta tui, or how to do something they can do in it, wants it set up or configured, or asks you to review a branch, answer review comments, or listen to delta.
 ---
 
 These instructions are the output of `delta --agent-instructions`: run it again after updating delta.
 
-# Reviewing code with a person, using delta
+# delta and delta tui
 
-`delta tui` is a git interface in the terminal. It can show a branch as a local PR: the
-branch's diff against its base branch, with review threads under the lines they are on. The person
-opens the current branch's PR with `R R`.
+delta renders git's diffs, and other output such as git blame's and grep's, with syntax
+highlighting. `delta tui` is an interactive git client and pager in the terminal, with delta as
+its renderer. The person uses the TUI; you help them through git config and the commands below.
+Don't run the TUI yourself, as it needs a person at the terminal: tell the person the key or the
+command to run.
+
+When the person asks what delta or delta tui can do, or how to do something, answer from what
+follows, then from `delta --help`, `delta tui --help` and `delta tui --show-config`, which list
+every option and setting with what it does. The manual is at https://dandavison.github.io/delta/,
+and its page on the TUI at https://dandavison.github.io/delta/tui.html. In the TUI, `?` lists the
+actions available on the row under the cursor, with their keys.
+
+## What delta does
+
+- As git's pager, it renders `git diff`, `git show`, `git log -p`, `git blame` and `git grep` with
+  syntax highlighting, changes within lines highlighted, optionally side by side and with line
+  numbers, and with links to files and commits.
+- `delta <file> <file>` diffs two files, and `delta <file>.patch` renders a patch. Output piped
+  to it is rendered too, such as `rg --json <pattern> | delta`.
+- Its look is set in git config's `[delta]` section. A feature is a named group of settings in a
+  `[delta "<name>"]` section, turned on with `features = <name> ...`; delta's themes are features.
+  `delta --show-themes`, `delta --list-syntax-themes` and `delta --show-config` show what there
+  is and what is set.
+
+## What delta tui can do
+
+1. Read diffs, commits, logs and blame as delta renders them, in place of `less`, including
+   diffs piped from other programs such as `gh pr diff`: fold files and hunks, and move by line,
+   hunk, file or commit.
+2. Stage, unstage and discard files, hunks or single lines, in any layout, including side by
+   side; apply or reverse a commit's changes, or part of them.
+3. Open the line under the cursor in the person's editor. Go from a log into a commit and from a
+   commit into a file, and back out again.
+4. Write comment threads on lines and files of uncommitted changes, commits, branches and whole
+   files, which stay on their lines as the code changes.
+5. Review a branch: its diff against its base, with its comment threads; and a GitHub PR: its
+   state, CI checks, description and other people's comments, posting the person's comments to
+   their pending review on GitHub. Create a draft PR, and check out a PR by number or URL.
+6. Discuss code with a coding agent such as you: the person sends a message from a thread, and
+   sees your progress and reply in it. Read a branch's diff as a walkthrough written by an agent.
+7. Change the git command in view: edit it, hide files, show only some files, or widen or narrow
+   the diff context.
+8. Turn side-by-side, line numbers, difftastic, markdown rendering and delta features on and off,
+   and try delta's themes on the screen in view.
+9. Commit (including amend and fixup), and manage branches, remotes and stashes; fetch, pull and
+   push; merge, revert and cherry-pick; reset; rebase, editing an interactive rebase's list.
+10. See the repository's status, refreshed when it changes outside.
+11. Open any file whole, with its comment threads, also outside a git repository. Markdown is
+    rendered, with foldable sections, images, and diagrams drawn from code blocks.
+12. Search the repository (`,`) and find files (`.`) with a live pipeline: a command line such as
+    `rg foo | sort | delta filter src`, which runs again as it is edited, listing what it prints
+    with a preview of the item under the cursor (see "Live Pipelines").
+13. Run the person's own shell commands and git views from a key, on the commit, file, branch or
+    line under the cursor.
+14. Read and write comments and reviews from the command line, as you do below.
+
+## Setting delta tui up
+
+These lines in git config make git open its diffs, logs and rebases in the TUI:
+
+```gitconfig
+[core]
+    pager = delta
+[pager]
+    diff = delta tui
+    show = delta tui
+    log = delta tui
+    status = delta tui
+[sequence]
+    editor = delta tui sequence-editor
+```
+
+With them, `git diff`, `git show`, `git log` and `git rebase -i` open in the TUI, and `git
+status` opens its status view, as does `delta tui` alone.
+
+## Configuring delta and delta tui
+
+Everything is set in git config: delta's options and the TUI's settings in the `[delta]` section,
+and features in `[delta "<name>"]` sections.
+
+- `delta tui --show-config` prints every setting the TUI takes, with what it does, its default
+  and its value (`--show-config=json` for a program to read). On stderr it says what is wrong with
+  the config, as the TUI does when it starts, and exits 1. Run it after each change you make.
+- Keys: `bind = <menu>.<action> <key>`, such as `bind = root.move-down ctrl+j`, replaces an
+  action's keys. `--show-config` lists every action with its keys.
+- `feature-key = <name> <key>` gives a key to a feature, a shell command, a view or one of the
+  finders below.
+- `command = <name> <shell command>` runs a shell command of the person's own from a key, with
+  `{commit}`, `{file}`, `{branch}`, `{line}` and `{command}` filled in from the row under the
+  cursor, quoted for the shell. `view = <name> <git command>` opens a git command as a view.
+- `features = <name> ...` turns features on; in the TUI, `H` lists them, and `T` steps through
+  delta's themes.
+
+Change the person's git config only when they ask. Settings may be in a file their git config
+includes: `git config --show-origin --get-all delta.<name>` says where one is set. Add a setting
+that can be given more than once with `git config --add`. Tell the person what you changed.
+
+## Live Pipelines
+
+`,` searches the repository and `.` finds a file: each opens a finder, whose command line, such
+as `rg foo | sort | head -n 20 | delta filter src`, runs again as the person edits it. The list
+shows what the line prints, with a preview of the item under the cursor, and enter opens it.
+
+- The first command lists items: rg, grep, git grep, fd, find, ls, or a git command such as
+  `git ls-files`. Later commands change what it prints: sort, uniq, head, tail, cut, tr and wc,
+  and rg or grep given no files. `delta filter <terms>`, always last, filters the list as fzf
+  does; `-e` makes its terms match exactly.
+- What the last command prints decides what enter opens: paths open their file, search results
+  open at their line, and other text is listed as it is.
+- The line runs only when delta tui is sure it only reads: commands it knows, options it knows,
+  none that runs other commands or changes files, and no other shell syntax. Otherwise the list
+  says why it won't run, such as `Won't run: rg's --pre runs other commands`.
+
+To open a search for the person, give them a command such as `delta tui rg foo`, or a pipeline as
+one argument after `--`, such as `delta tui -- 'rg -l foo | sort'`.
+
+Besides `files` (`.`) and `search` (`,`), the finders `prs` (GitHub PRs, to review), `issues`
+(GitHub issues) and `config` (delta tui's settings) have no key until the person gives them one,
+such as `feature-key = prs ctrl+g`. `delta tui --app <name>` opens one alone. The format for
+defining finders of one's own is not settled, so don't write one for the person.
+
+# Reviewing code with a person
+
+In delta tui the person can open a branch as a local PR: the branch's diff against its base
+branch, with review threads under the lines they are on. `R R` opens the current branch's PR.
 
 ## Concepts
 
