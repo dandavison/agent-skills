@@ -20,7 +20,7 @@ codebase prior to the PR. Now:
   solved by normal usage or an existing option, or be too rare to be
   worth the code and complexity a fix would add. If it isn't worth
   solving, don't implement anything: say why, and recommend closing
-  the PR.
+  the PR. Use pr-prior to influence your prior.
 
 Next, implement the change yourself in a worktree on the latest main,
 following all the authorship rules that you normally would. Commit.
